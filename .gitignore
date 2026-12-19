@@ -1,0 +1,6 @@
+.env
+outputs/
+*.zip
+*.csv
+*.parquet
+__pycache__/

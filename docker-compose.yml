@@ -1,0 +1,106 @@
+services:
+  namenode:
+    image: apache/hadoop:3.4.3
+    container_name: namenode
+    hostname: namenode
+    user: root
+    environment:
+      HADOOP_HOME: /opt/hadoop
+      HADOOP_CONF_DIR: /opt/hadoop/etc/hadoop
+      HADOOP_HEAPSIZE_MAX: "512"
+      HDFS_NAMENODE_OPTS: "-Xmx512m"
+      TZ: UTC
+    ports:
+      - "9870:9870"   # HDFS Web UI
+      - "9000:9000"   # HDFS RPC
+    volumes:
+      - hdfs_namenode:/opt/hadoop/data/nameNode
+      - ./infra/hadoop/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./infra/hadoop/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ./infra/hadoop/start-namenode.sh:/start-namenode.sh:ro
+      - ${DATA_DIR}:/data:ro
+    entrypoint: ["/bin/bash", "/start-namenode.sh"]
+    networks:
+      - bigdata-net
+
+  datanode:
+    image: apache/hadoop:3.4.3
+    container_name: datanode
+    hostname: datanode
+    user: root
+    depends_on:
+      - namenode
+    environment:
+      HADOOP_HOME: /opt/hadoop
+      HADOOP_CONF_DIR: /opt/hadoop/etc/hadoop
+      HADOOP_HEAPSIZE_MAX: "512"
+      HDFS_DATANODE_OPTS: "-Xmx512m"
+      TZ: UTC
+    volumes:
+      - hdfs_datanode:/opt/hadoop/data/dataNode
+      - ./infra/hadoop/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./infra/hadoop/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ./infra/hadoop/start-datanode.sh:/start-datanode.sh:ro
+    entrypoint: ["/bin/bash", "/start-datanode.sh"]
+    networks:
+      - bigdata-net
+
+  spark-master:
+    image: apache/spark:3.5.10-scala2.12-java11-python3-ubuntu
+    container_name: spark-master
+    hostname: spark-master
+    user: root
+    environment:
+      SPARK_NO_DAEMONIZE: "true"
+      SPARK_DAEMON_MEMORY: 512m
+      PYSPARK_PYTHON: python3
+      PYSPARK_DRIVER_PYTHON: python3
+      TZ: UTC
+    ports:
+      - "8080:8080"   # Spark Master Web UI
+      - "7077:7077"   # Spark Master RPC
+    volumes:
+      - ./src:/opt/project/src
+      - ./config:/opt/project/config
+      - ./outputs:/opt/project/outputs
+    command:
+      - /opt/spark/bin/spark-class
+      - org.apache.spark.deploy.master.Master
+    networks:
+      - bigdata-net
+
+  spark-worker:
+    image: apache/spark:3.5.10-scala2.12-java11-python3-ubuntu
+    container_name: spark-worker
+    hostname: spark-worker
+    user: root
+    depends_on:
+      - spark-master
+    environment:
+      SPARK_NO_DAEMONIZE: "true"
+      SPARK_DAEMON_MEMORY: 512m
+      SPARK_WORKER_CORES: 4
+      SPARK_WORKER_MEMORY: 3G
+      PYSPARK_PYTHON: python3
+      PYSPARK_DRIVER_PYTHON: python3
+      TZ: UTC
+    ports:
+      - "8082:8081"   # Spark Worker Web UI (keeps 8081 free for Flink later)
+    volumes:
+      - ./src:/opt/project/src
+      - ./config:/opt/project/config
+      - ./outputs:/opt/project/outputs
+    command:
+      - /opt/spark/bin/spark-class
+      - org.apache.spark.deploy.worker.Worker
+      - spark://spark-master:7077
+    networks:
+      - bigdata-net
+
+volumes:
+  hdfs_namenode:
+  hdfs_datanode:
+
+networks:
+  bigdata-net:
+    driver: bridge

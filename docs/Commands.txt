@@ -1,0 +1,49 @@
+========================================================================================================================================================================
+
+- docker compose up -d
+- docker compose ps
+- docker compose down 
+
+========================================================================================================================================================================
+
+Loading data into HDFS
+
+
+docker exec namenode sh -c 'ls -1 /data/*.csv | wc -l'
+
+docker exec namenode /opt/hadoop/bin/hdfs dfs -mkdir -p /citibike/raw /citibike/clean /citibike/results
+docker exec namenode sh -c '/opt/hadoop/bin/hdfs dfs -put /data/*.csv /citibike/raw/'
+
+docker exec namenode /opt/hadoop/bin/hdfs dfs -ls /citibike/raw
+docker exec namenode /opt/hadoop/bin/hdfs dfs -count /citibike/raw
+docker exec namenode /opt/hadoop/bin/hdfs dfs -du -s /citibike/raw
+
+
+========================================================================================================================================================================
+
+SMOKE TEST
+
+
+docker exec spark-master ls -l /opt/project/src/batch/smoke_test.py
+
+docker exec spark-master /opt/spark/bin/spark-submit \
+  --master spark://spark-master:7077 \
+  --driver-memory 1g \
+  --executor-memory 2g \
+  /opt/project/src/batch/smoke_test.py
+
+========================================================================================================================================================================
+
+Exact CSV bytes: 4903092709 --- before hdfs loading
+
+OUTPUT
+
+=== Columns ===
+['ride_id', 'rideable_type', 'started_at', 'ended_at', 'start_station_name', 'start_station_id', 'end_station_name', 'end_station_id', 'start_lat', 'start_lng', 'end_lat', 'end_lng', 'member_casual']
+Column count: 13
+=== Partitions (mapped from HDFS 128 MB blocks) ===
+Partitions: 38
+=== Raw Rows Loaded ===
+Total raw rows: 25121550
+
+========================================================================================================================================================================
