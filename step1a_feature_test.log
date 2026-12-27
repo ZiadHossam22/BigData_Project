@@ -1,0 +1,244 @@
+26/12/27 20:27:55 INFO SparkContext: Running Spark version 3.5.10
+26/12/27 20:27:55 INFO SparkContext: OS info Linux, 6.6.87.2-microsoft-standard-WSL2, amd64
+26/12/27 20:27:55 INFO SparkContext: Java version 11.0.33
+26/12/27 20:27:55 WARN NativeCodeLoader: Unable to load native-hadoop library for your platform... using builtin-java classes where applicable
+26/12/27 20:27:55 INFO ResourceUtils: ==============================================================
+26/12/27 20:27:55 INFO ResourceUtils: No custom resources configured for spark.driver.
+26/12/27 20:27:55 INFO ResourceUtils: ==============================================================
+26/12/27 20:27:55 INFO SparkContext: Submitted application: Spark_Batch_Processing
+26/12/27 20:27:55 INFO ResourceProfile: Default ResourceProfile created, executor resources: Map(memory -> name: memory, amount: 1024, script: , vendor: , offHeap -> name: offHeap, amount: 0, script: , vendor: ), task resources: Map(cpus -> name: cpus, amount: 1.0)
+26/12/27 20:27:55 INFO ResourceProfile: Limiting resource is cpu
+26/12/27 20:27:55 INFO ResourceProfileManager: Added ResourceProfile id: 0
+26/12/27 20:27:55 INFO SecurityManager: Changing view acls to: root
+26/12/27 20:27:55 INFO SecurityManager: Changing modify acls to: root
+26/12/27 20:27:55 INFO SecurityManager: Changing view acls groups to: 
+26/12/27 20:27:55 INFO SecurityManager: Changing modify acls groups to: 
+26/12/27 20:27:55 INFO SecurityManager: SecurityManager: authentication disabled; ui acls disabled; users with view permissions: root; groups with view permissions: EMPTY; users with modify permissions: root; groups with modify permissions: EMPTY
+26/12/27 20:27:55 INFO Utils: Successfully started service 'sparkDriver' on port 39495.
+26/12/27 20:27:55 INFO SparkEnv: Registering MapOutputTracker
+26/12/27 20:27:55 INFO SparkEnv: Registering BlockManagerMaster
+26/12/27 20:27:55 INFO BlockManagerMasterEndpoint: Using org.apache.spark.storage.DefaultTopologyMapper for getting topology information
+26/12/27 20:27:55 INFO BlockManagerMasterEndpoint: BlockManagerMasterEndpoint up
+26/12/27 20:27:55 INFO SparkEnv: Registering BlockManagerMasterHeartbeat
+26/12/27 20:27:55 INFO DiskBlockManager: Created local directory at /tmp/blockmgr-eb24f409-0a6b-475a-9d63-ec993c8df9f1
+26/12/27 20:27:55 INFO MemoryStore: MemoryStore started with capacity 434.4 MiB
+26/12/27 20:27:55 INFO SparkEnv: Registering OutputCommitCoordinator
+26/12/27 20:27:55 INFO JettyUtils: Start Jetty 0.0.0.0:4040 for SparkUI
+26/12/27 20:27:55 INFO Utils: Successfully started service 'SparkUI' on port 4040.
+26/12/27 20:27:55 INFO StandaloneAppClient$ClientEndpoint: Connecting to master spark://spark-master:7077...
+26/12/27 20:27:55 INFO TransportClientFactory: Successfully created connection to spark-master/172.19.0.3:7077 after 16 ms (0 ms spent in bootstraps)
+26/12/27 20:27:55 INFO StandaloneSchedulerBackend: Connected to Spark cluster with app ID app-20261227202755-0004
+26/12/27 20:27:55 INFO StandaloneAppClient$ClientEndpoint: Executor added: app-20261227202755-0004/0 on worker-20261227193522-172.19.0.4-46167 (172.19.0.4:46167) with 4 core(s)
+26/12/27 20:27:55 INFO StandaloneSchedulerBackend: Granted executor ID app-20261227202755-0004/0 on hostPort 172.19.0.4:46167 with 4 core(s), 1024.0 MiB RAM
+26/12/27 20:27:55 INFO Utils: Successfully started service 'org.apache.spark.network.netty.NettyBlockTransferService' on port 41025.
+26/12/27 20:27:55 INFO NettyBlockTransferService: Server created on spark-master:41025
+26/12/27 20:27:55 INFO BlockManager: Using org.apache.spark.storage.RandomBlockReplicationPolicy for block replication policy
+26/12/27 20:27:55 INFO BlockManagerMaster: Registering BlockManager BlockManagerId(driver, spark-master, 41025, None)
+26/12/27 20:27:55 INFO BlockManagerMasterEndpoint: Registering block manager spark-master:41025 with 434.4 MiB RAM, BlockManagerId(driver, spark-master, 41025, None)
+26/12/27 20:27:55 INFO BlockManagerMaster: Registered BlockManager BlockManagerId(driver, spark-master, 41025, None)
+26/12/27 20:27:55 INFO BlockManager: Initialized BlockManager: BlockManagerId(driver, spark-master, 41025, None)
+26/12/27 20:27:55 INFO StandaloneAppClient$ClientEndpoint: Executor updated: app-20261227202755-0004/0 is now RUNNING
+26/12/27 20:27:56 INFO StandaloneSchedulerBackend: SchedulerBackend is ready for scheduling beginning after reached minRegisteredResourcesRatio: 0.0
+Spark: 3.5.10
+Master: spark://spark-master:7077
+26/12/27 20:27:56 INFO SharedState: Setting hive.metastore.warehouse.dir ('null') to the value of spark.sql.warehouse.dir.
+26/12/27 20:27:56 INFO SharedState: Warehouse path is 'file:/opt/spark/work-dir/spark-warehouse'.
+26/12/27 20:27:57 INFO InMemoryFileIndex: It took 99 ms to list leaf files for 29 paths.
+26/12/27 20:27:57 INFO StandaloneSchedulerBackend$StandaloneDriverEndpoint: Registered executor NettyRpcEndpointRef(spark-client://Executor) (172.19.0.4:51724) with ID 0,  ResourceProfileId 0
+26/12/27 20:27:57 INFO BlockManagerMasterEndpoint: Registering block manager 172.19.0.4:39173 with 434.4 MiB RAM, BlockManagerId(0, 172.19.0.4, 39173, None)
+26/12/27 20:27:57 INFO FileSourceStrategy: Pushed Filters: 
+26/12/27 20:27:57 INFO FileSourceStrategy: Post-Scan Filters: 
+26/12/27 20:27:58 INFO CodeGenerator: Code generated in 92.366567 ms
+26/12/27 20:27:58 INFO MemoryStore: Block broadcast_0 stored as values in memory (estimated size 199.6 KiB, free 434.2 MiB)
+26/12/27 20:27:58 INFO MemoryStore: Block broadcast_0_piece0 stored as bytes in memory (estimated size 34.4 KiB, free 434.2 MiB)
+26/12/27 20:27:58 INFO BlockManagerInfo: Added broadcast_0_piece0 in memory on spark-master:41025 (size: 34.4 KiB, free: 434.4 MiB)
+26/12/27 20:27:58 INFO SparkContext: Created broadcast 0 from count at NativeMethodAccessorImpl.java:0
+26/12/27 20:27:58 INFO FileSourceScanExec: Planning scan with bin packing, max size: 134217728 bytes, open cost is considered as scanning 4194304 bytes.
+26/12/27 20:27:58 INFO DAGScheduler: Registering RDD 3 (count at NativeMethodAccessorImpl.java:0) as input to shuffle 0
+26/12/27 20:27:58 INFO DAGScheduler: Got map stage job 0 (count at NativeMethodAccessorImpl.java:0) with 38 output partitions
+26/12/27 20:27:58 INFO DAGScheduler: Final stage: ShuffleMapStage 0 (count at NativeMethodAccessorImpl.java:0)
+26/12/27 20:27:58 INFO DAGScheduler: Parents of final stage: List()
+26/12/27 20:27:58 INFO DAGScheduler: Missing parents: List()
+26/12/27 20:27:58 INFO DAGScheduler: Submitting ShuffleMapStage 0 (MapPartitionsRDD[3] at count at NativeMethodAccessorImpl.java:0), which has no missing parents
+26/12/27 20:27:58 INFO MemoryStore: Block broadcast_1 stored as values in memory (estimated size 18.3 KiB, free 434.2 MiB)
+26/12/27 20:27:58 INFO MemoryStore: Block broadcast_1_piece0 stored as bytes in memory (estimated size 8.9 KiB, free 434.1 MiB)
+26/12/27 20:27:58 INFO BlockManagerInfo: Added broadcast_1_piece0 in memory on spark-master:41025 (size: 8.9 KiB, free: 434.4 MiB)
+26/12/27 20:27:58 INFO SparkContext: Created broadcast 1 from broadcast at DAGScheduler.scala:1611
+26/12/27 20:27:58 INFO DAGScheduler: Submitting 38 missing tasks from ShuffleMapStage 0 (MapPartitionsRDD[3] at count at NativeMethodAccessorImpl.java:0) (first 15 tasks are for partitions Vector(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14))
+26/12/27 20:27:58 INFO TaskSchedulerImpl: Adding task set 0.0 with 38 tasks resource profile 0
+26/12/27 20:27:58 INFO TaskSetManager: Starting task 0.0 in stage 0.0 (TID 0) (172.19.0.4, executor 0, partition 0, ANY, 9626 bytes) 
+26/12/27 20:27:58 INFO TaskSetManager: Starting task 1.0 in stage 0.0 (TID 1) (172.19.0.4, executor 0, partition 1, ANY, 9626 bytes) 
+26/12/27 20:27:58 INFO TaskSetManager: Starting task 2.0 in stage 0.0 (TID 2) (172.19.0.4, executor 0, partition 2, ANY, 9626 bytes) 
+26/12/27 20:27:58 INFO TaskSetManager: Starting task 3.0 in stage 0.0 (TID 3) (172.19.0.4, executor 0, partition 3, ANY, 9626 bytes) 
+26/12/27 20:27:58 INFO BlockManagerInfo: Added broadcast_1_piece0 in memory on 172.19.0.4:39173 (size: 8.9 KiB, free: 434.4 MiB)
+26/12/27 20:27:58 INFO BlockManagerInfo: Added broadcast_0_piece0 in memory on 172.19.0.4:39173 (size: 34.4 KiB, free: 434.4 MiB)
+26/12/27 20:27:59 INFO TaskSetManager: Starting task 4.0 in stage 0.0 (TID 4) (172.19.0.4, executor 0, partition 4, ANY, 9626 bytes) 
+26/12/27 20:27:59 INFO TaskSetManager: Starting task 5.0 in stage 0.0 (TID 5) (172.19.0.4, executor 0, partition 5, ANY, 9626 bytes) 
+26/12/27 20:27:59 INFO TaskSetManager: Starting task 6.0 in stage 0.0 (TID 6) (172.19.0.4, executor 0, partition 6, ANY, 9626 bytes) 
+26/12/27 20:27:59 INFO TaskSetManager: Starting task 7.0 in stage 0.0 (TID 7) (172.19.0.4, executor 0, partition 7, ANY, 9626 bytes) 
+26/12/27 20:27:59 INFO TaskSetManager: Finished task 0.0 in stage 0.0 (TID 0) in 1314 ms on 172.19.0.4 (executor 0) (1/38)
+26/12/27 20:27:59 INFO TaskSetManager: Finished task 1.0 in stage 0.0 (TID 1) in 1309 ms on 172.19.0.4 (executor 0) (2/38)
+26/12/27 20:27:59 INFO TaskSetManager: Finished task 2.0 in stage 0.0 (TID 2) in 1308 ms on 172.19.0.4 (executor 0) (3/38)
+26/12/27 20:27:59 INFO TaskSetManager: Finished task 3.0 in stage 0.0 (TID 3) in 1308 ms on 172.19.0.4 (executor 0) (4/38)
+26/12/27 20:27:59 INFO TaskSetManager: Starting task 8.0 in stage 0.0 (TID 8) (172.19.0.4, executor 0, partition 8, ANY, 9626 bytes) 
+26/12/27 20:27:59 INFO TaskSetManager: Finished task 7.0 in stage 0.0 (TID 7) in 314 ms on 172.19.0.4 (executor 0) (5/38)
+26/12/27 20:28:00 INFO TaskSetManager: Starting task 9.0 in stage 0.0 (TID 9) (172.19.0.4, executor 0, partition 9, ANY, 9626 bytes) 
+26/12/27 20:28:00 INFO TaskSetManager: Finished task 5.0 in stage 0.0 (TID 5) in 336 ms on 172.19.0.4 (executor 0) (6/38)
+26/12/27 20:28:00 INFO TaskSetManager: Starting task 10.0 in stage 0.0 (TID 10) (172.19.0.4, executor 0, partition 10, ANY, 9626 bytes) 
+26/12/27 20:28:00 INFO TaskSetManager: Finished task 4.0 in stage 0.0 (TID 4) in 368 ms on 172.19.0.4 (executor 0) (7/38)
+26/12/27 20:28:00 INFO TaskSetManager: Starting task 11.0 in stage 0.0 (TID 11) (172.19.0.4, executor 0, partition 11, ANY, 9626 bytes) 
+26/12/27 20:28:00 INFO TaskSetManager: Finished task 6.0 in stage 0.0 (TID 6) in 371 ms on 172.19.0.4 (executor 0) (8/38)
+26/12/27 20:28:00 INFO TaskSetManager: Starting task 12.0 in stage 0.0 (TID 12) (172.19.0.4, executor 0, partition 12, ANY, 9626 bytes) 
+26/12/27 20:28:00 INFO TaskSetManager: Finished task 11.0 in stage 0.0 (TID 11) in 250 ms on 172.19.0.4 (executor 0) (9/38)
+26/12/27 20:28:00 INFO TaskSetManager: Starting task 13.0 in stage 0.0 (TID 13) (172.19.0.4, executor 0, partition 13, ANY, 9626 bytes) 
+26/12/27 20:28:00 INFO TaskSetManager: Finished task 9.0 in stage 0.0 (TID 9) in 288 ms on 172.19.0.4 (executor 0) (10/38)
+26/12/27 20:28:00 INFO TaskSetManager: Starting task 14.0 in stage 0.0 (TID 14) (172.19.0.4, executor 0, partition 14, ANY, 9626 bytes) 
+26/12/27 20:28:00 INFO TaskSetManager: Finished task 8.0 in stage 0.0 (TID 8) in 322 ms on 172.19.0.4 (executor 0) (11/38)
+26/12/27 20:28:00 INFO TaskSetManager: Starting task 15.0 in stage 0.0 (TID 15) (172.19.0.4, executor 0, partition 15, ANY, 9626 bytes) 
+26/12/27 20:28:00 INFO TaskSetManager: Finished task 10.0 in stage 0.0 (TID 10) in 272 ms on 172.19.0.4 (executor 0) (12/38)
+26/12/27 20:28:00 INFO TaskSetManager: Starting task 16.0 in stage 0.0 (TID 16) (172.19.0.4, executor 0, partition 16, ANY, 9626 bytes) 
+26/12/27 20:28:00 INFO TaskSetManager: Finished task 12.0 in stage 0.0 (TID 12) in 257 ms on 172.19.0.4 (executor 0) (13/38)
+26/12/27 20:28:00 INFO TaskSetManager: Starting task 17.0 in stage 0.0 (TID 17) (172.19.0.4, executor 0, partition 17, ANY, 9626 bytes) 
+26/12/27 20:28:00 INFO TaskSetManager: Finished task 13.0 in stage 0.0 (TID 13) in 270 ms on 172.19.0.4 (executor 0) (14/38)
+26/12/27 20:28:00 INFO TaskSetManager: Starting task 18.0 in stage 0.0 (TID 18) (172.19.0.4, executor 0, partition 18, ANY, 9626 bytes) 
+26/12/27 20:28:00 INFO TaskSetManager: Finished task 14.0 in stage 0.0 (TID 14) in 271 ms on 172.19.0.4 (executor 0) (15/38)
+26/12/27 20:28:00 INFO TaskSetManager: Starting task 19.0 in stage 0.0 (TID 19) (172.19.0.4, executor 0, partition 19, ANY, 9626 bytes) 
+26/12/27 20:28:00 INFO TaskSetManager: Finished task 15.0 in stage 0.0 (TID 15) in 281 ms on 172.19.0.4 (executor 0) (16/38)
+26/12/27 20:28:00 INFO TaskSetManager: Starting task 20.0 in stage 0.0 (TID 20) (172.19.0.4, executor 0, partition 20, ANY, 9626 bytes) 
+26/12/27 20:28:00 INFO TaskSetManager: Finished task 16.0 in stage 0.0 (TID 16) in 308 ms on 172.19.0.4 (executor 0) (17/38)
+26/12/27 20:28:00 INFO TaskSetManager: Starting task 21.0 in stage 0.0 (TID 21) (172.19.0.4, executor 0, partition 21, ANY, 9626 bytes) 
+26/12/27 20:28:00 INFO TaskSetManager: Starting task 22.0 in stage 0.0 (TID 22) (172.19.0.4, executor 0, partition 22, ANY, 9626 bytes) 
+26/12/27 20:28:00 INFO TaskSetManager: Finished task 19.0 in stage 0.0 (TID 19) in 268 ms on 172.19.0.4 (executor 0) (18/38)
+26/12/27 20:28:00 INFO TaskSetManager: Finished task 17.0 in stage 0.0 (TID 17) in 296 ms on 172.19.0.4 (executor 0) (19/38)
+26/12/27 20:28:00 INFO TaskSetManager: Starting task 23.0 in stage 0.0 (TID 23) (172.19.0.4, executor 0, partition 23, ANY, 9626 bytes) 
+26/12/27 20:28:00 INFO TaskSetManager: Finished task 18.0 in stage 0.0 (TID 18) in 302 ms on 172.19.0.4 (executor 0) (20/38)
+26/12/27 20:28:01 INFO TaskSetManager: Starting task 24.0 in stage 0.0 (TID 24) (172.19.0.4, executor 0, partition 24, ANY, 9626 bytes) 
+26/12/27 20:28:01 INFO TaskSetManager: Finished task 20.0 in stage 0.0 (TID 20) in 259 ms on 172.19.0.4 (executor 0) (21/38)
+26/12/27 20:28:01 INFO TaskSetManager: Starting task 25.0 in stage 0.0 (TID 25) (172.19.0.4, executor 0, partition 25, ANY, 9754 bytes) 
+26/12/27 20:28:01 INFO TaskSetManager: Finished task 22.0 in stage 0.0 (TID 22) in 271 ms on 172.19.0.4 (executor 0) (22/38)
+26/12/27 20:28:01 INFO TaskSetManager: Starting task 26.0 in stage 0.0 (TID 26) (172.19.0.4, executor 0, partition 26, ANY, 9754 bytes) 
+26/12/27 20:28:01 INFO TaskSetManager: Finished task 21.0 in stage 0.0 (TID 21) in 279 ms on 172.19.0.4 (executor 0) (23/38)
+26/12/27 20:28:01 INFO TaskSetManager: Starting task 27.0 in stage 0.0 (TID 27) (172.19.0.4, executor 0, partition 27, ANY, 9754 bytes) 
+26/12/27 20:28:01 INFO TaskSetManager: Finished task 23.0 in stage 0.0 (TID 23) in 283 ms on 172.19.0.4 (executor 0) (24/38)
+26/12/27 20:28:01 INFO TaskSetManager: Starting task 28.0 in stage 0.0 (TID 28) (172.19.0.4, executor 0, partition 28, ANY, 9754 bytes) 
+26/12/27 20:28:01 INFO TaskSetManager: Finished task 24.0 in stage 0.0 (TID 24) in 298 ms on 172.19.0.4 (executor 0) (25/38)
+26/12/27 20:28:01 INFO TaskSetManager: Starting task 29.0 in stage 0.0 (TID 29) (172.19.0.4, executor 0, partition 29, ANY, 9754 bytes) 
+26/12/27 20:28:01 INFO TaskSetManager: Finished task 25.0 in stage 0.0 (TID 25) in 285 ms on 172.19.0.4 (executor 0) (26/38)
+26/12/27 20:28:01 INFO TaskSetManager: Starting task 30.0 in stage 0.0 (TID 30) (172.19.0.4, executor 0, partition 30, ANY, 9754 bytes) 
+26/12/27 20:28:01 INFO TaskSetManager: Finished task 26.0 in stage 0.0 (TID 26) in 288 ms on 172.19.0.4 (executor 0) (27/38)
+26/12/27 20:28:01 INFO TaskSetManager: Starting task 31.0 in stage 0.0 (TID 31) (172.19.0.4, executor 0, partition 31, ANY, 9754 bytes) 
+26/12/27 20:28:01 INFO TaskSetManager: Finished task 27.0 in stage 0.0 (TID 27) in 301 ms on 172.19.0.4 (executor 0) (28/38)
+26/12/27 20:28:01 INFO TaskSetManager: Starting task 32.0 in stage 0.0 (TID 32) (172.19.0.4, executor 0, partition 32, ANY, 9754 bytes) 
+26/12/27 20:28:01 INFO TaskSetManager: Finished task 28.0 in stage 0.0 (TID 28) in 254 ms on 172.19.0.4 (executor 0) (29/38)
+26/12/27 20:28:01 INFO TaskSetManager: Starting task 33.0 in stage 0.0 (TID 33) (172.19.0.4, executor 0, partition 33, ANY, 9754 bytes) 
+26/12/27 20:28:01 INFO TaskSetManager: Finished task 30.0 in stage 0.0 (TID 30) in 243 ms on 172.19.0.4 (executor 0) (30/38)
+26/12/27 20:28:01 INFO TaskSetManager: Starting task 34.0 in stage 0.0 (TID 34) (172.19.0.4, executor 0, partition 34, ANY, 9754 bytes) 
+26/12/27 20:28:01 INFO TaskSetManager: Finished task 29.0 in stage 0.0 (TID 29) in 258 ms on 172.19.0.4 (executor 0) (31/38)
+26/12/27 20:28:01 INFO TaskSetManager: Starting task 35.0 in stage 0.0 (TID 35) (172.19.0.4, executor 0, partition 35, ANY, 9754 bytes) 
+26/12/27 20:28:01 INFO TaskSetManager: Finished task 31.0 in stage 0.0 (TID 31) in 270 ms on 172.19.0.4 (executor 0) (32/38)
+26/12/27 20:28:01 INFO TaskSetManager: Starting task 36.0 in stage 0.0 (TID 36) (172.19.0.4, executor 0, partition 36, ANY, 9754 bytes) 
+26/12/27 20:28:01 INFO TaskSetManager: Finished task 33.0 in stage 0.0 (TID 33) in 250 ms on 172.19.0.4 (executor 0) (33/38)
+26/12/27 20:28:01 INFO TaskSetManager: Starting task 37.0 in stage 0.0 (TID 37) (172.19.0.4, executor 0, partition 37, ANY, 10138 bytes) 
+26/12/27 20:28:01 INFO TaskSetManager: Finished task 34.0 in stage 0.0 (TID 34) in 253 ms on 172.19.0.4 (executor 0) (34/38)
+26/12/27 20:28:01 INFO TaskSetManager: Finished task 32.0 in stage 0.0 (TID 32) in 270 ms on 172.19.0.4 (executor 0) (35/38)
+26/12/27 20:28:02 INFO TaskSetManager: Finished task 35.0 in stage 0.0 (TID 35) in 267 ms on 172.19.0.4 (executor 0) (36/38)
+26/12/27 20:28:02 INFO TaskSetManager: Finished task 37.0 in stage 0.0 (TID 37) in 171 ms on 172.19.0.4 (executor 0) (37/38)
+26/12/27 20:28:02 INFO TaskSetManager: Finished task 36.0 in stage 0.0 (TID 36) in 217 ms on 172.19.0.4 (executor 0) (38/38)
+26/12/27 20:28:02 INFO DAGScheduler: ShuffleMapStage 0 (count at NativeMethodAccessorImpl.java:0) finished in 3.837 s
+26/12/27 20:28:02 INFO TaskSchedulerImpl: Removed TaskSet 0.0, whose tasks have all completed, from pool 
+26/12/27 20:28:02 INFO DAGScheduler: looking for newly runnable stages
+26/12/27 20:28:02 INFO DAGScheduler: running: Set()
+26/12/27 20:28:02 INFO DAGScheduler: waiting: Set()
+26/12/27 20:28:02 INFO DAGScheduler: failed: Set()
+26/12/27 20:28:02 INFO CodeGenerator: Code generated in 7.75867 ms
+26/12/27 20:28:02 INFO SparkContext: Starting job: count at NativeMethodAccessorImpl.java:0
+26/12/27 20:28:02 INFO DAGScheduler: Got job 1 (count at NativeMethodAccessorImpl.java:0) with 1 output partitions
+26/12/27 20:28:02 INFO DAGScheduler: Final stage: ResultStage 2 (count at NativeMethodAccessorImpl.java:0)
+26/12/27 20:28:02 INFO DAGScheduler: Parents of final stage: List(ShuffleMapStage 1)
+26/12/27 20:28:02 INFO DAGScheduler: Missing parents: List()
+26/12/27 20:28:02 INFO DAGScheduler: Submitting ResultStage 2 (MapPartitionsRDD[6] at count at NativeMethodAccessorImpl.java:0), which has no missing parents
+26/12/27 20:28:02 INFO MemoryStore: Block broadcast_2 stored as values in memory (estimated size 12.5 KiB, free 434.1 MiB)
+26/12/27 20:28:02 INFO MemoryStore: Block broadcast_2_piece0 stored as bytes in memory (estimated size 5.9 KiB, free 434.1 MiB)
+26/12/27 20:28:02 INFO BlockManagerInfo: Added broadcast_2_piece0 in memory on spark-master:41025 (size: 5.9 KiB, free: 434.4 MiB)
+26/12/27 20:28:02 INFO SparkContext: Created broadcast 2 from broadcast at DAGScheduler.scala:1611
+26/12/27 20:28:02 INFO DAGScheduler: Submitting 1 missing tasks from ResultStage 2 (MapPartitionsRDD[6] at count at NativeMethodAccessorImpl.java:0) (first 15 tasks are for partitions Vector(0))
+26/12/27 20:28:02 INFO TaskSchedulerImpl: Adding task set 2.0 with 1 tasks resource profile 0
+26/12/27 20:28:02 INFO TaskSetManager: Starting task 0.0 in stage 2.0 (TID 38) (172.19.0.4, executor 0, partition 0, NODE_LOCAL, 9003 bytes) 
+26/12/27 20:28:02 INFO BlockManagerInfo: Added broadcast_2_piece0 in memory on 172.19.0.4:39173 (size: 5.9 KiB, free: 434.4 MiB)
+26/12/27 20:28:02 INFO MapOutputTrackerMasterEndpoint: Asked to send map output locations for shuffle 0 to 172.19.0.4:51724
+26/12/27 20:28:02 INFO TaskSetManager: Finished task 0.0 in stage 2.0 (TID 38) in 114 ms on 172.19.0.4 (executor 0) (1/1)
+26/12/27 20:28:02 INFO TaskSchedulerImpl: Removed TaskSet 2.0, whose tasks have all completed, from pool 
+26/12/27 20:28:02 INFO DAGScheduler: ResultStage 2 (count at NativeMethodAccessorImpl.java:0) finished in 0.125 s
+26/12/27 20:28:02 INFO DAGScheduler: Job 1 is finished. Cancelling potential speculative or zombie tasks for this job
+26/12/27 20:28:02 INFO TaskSchedulerImpl: Killing all running tasks in stage 2: Stage finished
+26/12/27 20:28:02 INFO DAGScheduler: Job 1 finished: count at NativeMethodAccessorImpl.java:0, took 0.134126 s
+Raw rows: 25121550
+26/12/27 20:28:02 INFO BlockManagerInfo: Removed broadcast_1_piece0 on spark-master:41025 in memory (size: 8.9 KiB, free: 434.4 MiB)
+26/12/27 20:28:02 INFO BlockManagerInfo: Removed broadcast_1_piece0 on 172.19.0.4:39173 in memory (size: 8.9 KiB, free: 434.4 MiB)
+26/12/27 20:28:02 INFO BlockManagerInfo: Removed broadcast_2_piece0 on spark-master:41025 in memory (size: 5.9 KiB, free: 434.4 MiB)
+26/12/27 20:28:02 INFO BlockManagerInfo: Removed broadcast_2_piece0 on 172.19.0.4:39173 in memory (size: 5.9 KiB, free: 434.4 MiB)
+26/12/27 20:28:02 INFO FileSourceStrategy: Pushed Filters: 
+26/12/27 20:28:02 INFO FileSourceStrategy: Post-Scan Filters: 
+26/12/27 20:28:02 INFO CodeGenerator: Code generated in 29.74535 ms
+26/12/27 20:28:02 INFO MemoryStore: Block broadcast_3 stored as values in memory (estimated size 199.9 KiB, free 434.0 MiB)
+26/12/27 20:28:02 INFO MemoryStore: Block broadcast_3_piece0 stored as bytes in memory (estimated size 34.4 KiB, free 433.9 MiB)
+26/12/27 20:28:02 INFO BlockManagerInfo: Added broadcast_3_piece0 in memory on spark-master:41025 (size: 34.4 KiB, free: 434.3 MiB)
+26/12/27 20:28:02 INFO SparkContext: Created broadcast 3 from showString at NativeMethodAccessorImpl.java:0
+26/12/27 20:28:02 INFO FileSourceScanExec: Planning scan with bin packing, max size: 134217728 bytes, open cost is considered as scanning 4194304 bytes.
+26/12/27 20:28:02 INFO SparkContext: Starting job: showString at NativeMethodAccessorImpl.java:0
+26/12/27 20:28:02 INFO DAGScheduler: Got job 2 (showString at NativeMethodAccessorImpl.java:0) with 1 output partitions
+26/12/27 20:28:02 INFO DAGScheduler: Final stage: ResultStage 3 (showString at NativeMethodAccessorImpl.java:0)
+26/12/27 20:28:02 INFO DAGScheduler: Parents of final stage: List()
+26/12/27 20:28:02 INFO DAGScheduler: Missing parents: List()
+26/12/27 20:28:02 INFO DAGScheduler: Submitting ResultStage 3 (MapPartitionsRDD[10] at showString at NativeMethodAccessorImpl.java:0), which has no missing parents
+26/12/27 20:28:02 INFO MemoryStore: Block broadcast_4 stored as values in memory (estimated size 30.3 KiB, free 433.9 MiB)
+26/12/27 20:28:02 INFO MemoryStore: Block broadcast_4_piece0 stored as bytes in memory (estimated size 11.7 KiB, free 433.9 MiB)
+26/12/27 20:28:02 INFO BlockManagerInfo: Added broadcast_4_piece0 in memory on spark-master:41025 (size: 11.7 KiB, free: 434.3 MiB)
+26/12/27 20:28:02 INFO SparkContext: Created broadcast 4 from broadcast at DAGScheduler.scala:1611
+26/12/27 20:28:02 INFO DAGScheduler: Submitting 1 missing tasks from ResultStage 3 (MapPartitionsRDD[10] at showString at NativeMethodAccessorImpl.java:0) (first 15 tasks are for partitions Vector(0))
+26/12/27 20:28:02 INFO TaskSchedulerImpl: Adding task set 3.0 with 1 tasks resource profile 0
+26/12/27 20:28:02 INFO TaskSetManager: Starting task 0.0 in stage 3.0 (TID 39) (172.19.0.4, executor 0, partition 0, ANY, 9637 bytes) 
+26/12/27 20:28:02 INFO BlockManagerInfo: Added broadcast_4_piece0 in memory on 172.19.0.4:39173 (size: 11.7 KiB, free: 434.4 MiB)
+26/12/27 20:28:02 INFO BlockManagerInfo: Added broadcast_3_piece0 in memory on 172.19.0.4:39173 (size: 34.4 KiB, free: 434.3 MiB)
+26/12/27 20:28:02 INFO TaskSetManager: Finished task 0.0 in stage 3.0 (TID 39) in 142 ms on 172.19.0.4 (executor 0) (1/1)
+26/12/27 20:28:02 INFO TaskSchedulerImpl: Removed TaskSet 3.0, whose tasks have all completed, from pool 
+26/12/27 20:28:02 INFO DAGScheduler: ResultStage 3 (showString at NativeMethodAccessorImpl.java:0) finished in 0.148 s
+26/12/27 20:28:02 INFO DAGScheduler: Job 2 is finished. Cancelling potential speculative or zombie tasks for this job
+26/12/27 20:28:02 INFO TaskSchedulerImpl: Killing all running tasks in stage 3: Stage finished
+26/12/27 20:28:02 INFO DAGScheduler: Job 2 finished: showString at NativeMethodAccessorImpl.java:0, took 0.152353 s
+26/12/27 20:28:03 INFO BlockManagerInfo: Removed broadcast_4_piece0 on spark-master:41025 in memory (size: 11.7 KiB, free: 434.3 MiB)
+26/12/27 20:28:03 INFO BlockManagerInfo: Removed broadcast_4_piece0 on 172.19.0.4:39173 in memory (size: 11.7 KiB, free: 434.3 MiB)
+26/12/27 20:28:03 INFO BlockManagerInfo: Removed broadcast_0_piece0 on spark-master:41025 in memory (size: 34.4 KiB, free: 434.4 MiB)
+26/12/27 20:28:03 INFO BlockManagerInfo: Removed broadcast_0_piece0 on 172.19.0.4:39173 in memory (size: 34.4 KiB, free: 434.4 MiB)
+26/12/27 20:28:03 INFO CodeGenerator: Code generated in 12.756489 ms
++-----------------------+-----------------------+-----------------------+-----------------------+----------+------------------+------------------+-----------+-----------+----------+------------------+
+|started_at             |ended_at               |started_ts             |ended_ts               |trip_date |duration_min      |distance_km       |hour_of_day|day_of_week|is_weekend|speed_kmh         |
++-----------------------+-----------------------+-----------------------+-----------------------+----------+------------------+------------------+-----------+-----------+----------+------------------+
+|2025-01-01 14:52:26.542|2025-01-01 14:59:53.427|2025-01-01 14:52:26.542|2025-01-01 14:59:53.427|2025-01-01|7.45              |1.6719030789562364|14         |3          |false     |13.464991239915996|
+|2025-01-10 05:03:13.646|2025-01-10 05:13:13.331|2025-01-10 05:03:13.646|2025-01-10 05:13:13.331|2025-01-10|10.0              |1.7387696865442486|5          |5          |false     |10.432618119265491|
+|2025-01-13 13:40:17.630|2025-01-13 13:47:05.817|2025-01-13 13:40:17.63 |2025-01-13 13:47:05.817|2025-01-13|6.8               |0.780190289364888 |13         |1          |false     |6.884031964984306 |
+|2025-01-10 08:29:16.996|2025-01-10 08:34:49.360|2025-01-10 08:29:16.996|2025-01-10 08:34:49.36 |2025-01-10|5.55              |0.780190289364888 |8          |5          |false     |8.434489614755545 |
+|2025-01-11 18:59:48.427|2025-01-11 19:13:21.292|2025-01-11 18:59:48.427|2025-01-11 19:13:21.292|2025-01-11|13.55             |2.8739907381178345|18         |6          |true      |12.72615824996827 |
+|2025-01-09 18:03:54.794|2025-01-09 18:27:31.990|2025-01-09 18:03:54.794|2025-01-09 18:27:31.99 |2025-01-09|23.616666666666667|6.285180748489284 |18         |4          |false     |15.967996255865506|
+|2025-01-04 13:10:06.448|2025-01-04 13:18:20.480|2025-01-04 13:10:06.448|2025-01-04 13:18:20.48 |2025-01-04|8.233333333333333 |2.022487617222192 |13         |6          |true      |14.738776157894517|
+|2025-01-03 10:48:00.607|2025-01-03 11:01:06.142|2025-01-03 10:48:00.607|2025-01-03 11:01:06.142|2025-01-03|13.1              |3.124015079868585 |10         |5          |false     |14.308466014665276|
+|2025-01-01 02:44:37.747|2025-01-01 02:51:39.032|2025-01-01 02:44:37.747|2025-01-01 02:51:39.032|2025-01-01|7.033333333333333 |2.40505627778649  |2          |3          |false     |20.51706777258617 |
+|2025-01-12 17:00:26.993|2025-01-12 17:11:56.225|2025-01-12 17:00:26.993|2025-01-12 17:11:56.225|2025-01-12|11.5              |1.2766878290841412|17         |7          |true      |6.660979977830301 |
++-----------------------+-----------------------+-----------------------+-----------------------+----------+------------------+------------------+-----------+-----------+----------+------------------+
+only showing top 10 rows
+
+26/12/27 20:28:03 INFO SparkContext: Invoking stop() from shutdown hook
+26/12/27 20:28:03 INFO SparkContext: SparkContext is stopping with exitCode 0.
+26/12/27 20:28:03 INFO SparkUI: Stopped Spark web UI at http://spark-master:4040
+26/12/27 20:28:03 INFO StandaloneSchedulerBackend: Shutting down all executors
+26/12/27 20:28:03 INFO StandaloneSchedulerBackend$StandaloneDriverEndpoint: Asking each executor to shut down
+26/12/27 20:28:03 INFO MapOutputTrackerMasterEndpoint: MapOutputTrackerMasterEndpoint stopped!
+26/12/27 20:28:03 INFO MemoryStore: MemoryStore cleared
+26/12/27 20:28:03 INFO BlockManager: BlockManager stopped
+26/12/27 20:28:03 INFO BlockManagerMaster: BlockManagerMaster stopped
+26/12/27 20:28:03 INFO OutputCommitCoordinator$OutputCommitCoordinatorEndpoint: OutputCommitCoordinator stopped!
+26/12/27 20:28:03 INFO SparkContext: Successfully stopped SparkContext
+26/12/27 20:28:03 INFO ShutdownHookManager: Shutdown hook called
+26/12/27 20:28:03 INFO ShutdownHookManager: Deleting directory /tmp/spark-01e3ddf6-f816-4275-ae11-8cc82f5e9de1
+26/12/27 20:28:03 INFO ShutdownHookManager: Deleting directory /tmp/spark-01e3ddf6-f816-4275-ae11-8cc82f5e9de1/pyspark-45375da2-b858-427e-aaa9-6ed611ebd0fa
+26/12/27 20:28:03 INFO ShutdownHookManager: Deleting directory /tmp/spark-6857031e-a941-4dd5-8b24-48da3e717769

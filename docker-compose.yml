@@ -85,7 +85,7 @@ services:
       PYSPARK_DRIVER_PYTHON: python3
       TZ: UTC
     ports:
-      - "8082:8081"   # Spark Worker Web UI (keeps 8081 free for Flink later)
+      - "8083:8081"   # Spark Worker Web UI (keeps 8081 free for Flink later)
     volumes:
       - ./src:/opt/project/src
       - ./config:/opt/project/config
