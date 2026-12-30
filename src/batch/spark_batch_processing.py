@@ -1,4 +1,5 @@
 import os
+import json
 from pathlib import Path
 from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
@@ -122,7 +123,116 @@ trips = trips.withColumn(
     )
 )
 
-trips.select(
+invalid_duration = (
+    F.col("started_ts").isNull()
+    | F.col("ended_ts").isNull()
+    | (F.col("duration_min") < 1)
+    | (F.col("duration_min") > 1440)
+)
+
+missing_station_id = (
+    F.col("start_station_id").isNull()
+    | (F.trim(F.col("start_station_id")) == "")
+    | F.col("end_station_id").isNull()
+    | (F.trim(F.col("end_station_id")) == "")
+)
+
+missing_coordinates = (
+    F.col("start_lat").isNull()
+    | F.col("start_lng").isNull()
+    | F.col("end_lat").isNull()
+    | F.col("end_lng").isNull()
+)
+
+excessive_speed = (
+    F.col("speed_kmh").isNotNull()
+    & (F.col("speed_kmh") > 40)
+)
+
+invalid_duration_matches = trips.filter(invalid_duration).count()
+missing_station_id_matches = trips.filter(missing_station_id).count()
+missing_coordinates_matches = trips.filter(missing_coordinates).count()
+excessive_speed_matches = trips.filter(excessive_speed).count()
+
+cleaned_trips = trips.filter(~invalid_duration)
+removed_invalid_duration = trips.count() - cleaned_trips.count()
+
+cleaned_trips = cleaned_trips.filter(~missing_station_id)
+removed_missing_station_id = trips.filter(~invalid_duration).count() - cleaned_trips.count()
+
+cleaned_trips = cleaned_trips.filter(~missing_coordinates)
+removed_missing_coordinates = (
+    trips.filter(~invalid_duration & ~missing_station_id).count()
+    - cleaned_trips.count()
+)
+
+cleaned_trips = cleaned_trips.filter(~excessive_speed)
+removed_excessive_speed = (
+    trips.filter(
+        ~invalid_duration
+        & ~missing_station_id
+        & ~missing_coordinates
+    ).count()
+    - cleaned_trips.count()
+)
+
+output_path = "hdfs://namenode:9000/citibike/cleaned/trips"
+
+cleaned_trips.write \
+    .mode("overwrite") \
+    .partitionBy("trip_date") \
+    .parquet(output_path)
+
+verified_trips = spark.read.parquet(output_path)
+cleaned_rows = verified_trips.count()
+
+quality_report = {
+    "input_root": "hdfs://namenode:9000/citibike/raw",
+    "raw_rows": raw_df.count(),
+    "cleaned_rows": cleaned_rows,
+    "rejected_rows": trips.count() - cleaned_rows,
+    "quality_rules": {
+        "invalid_duration": {
+            "rows_matching_rule": invalid_duration_matches,
+            "rows_removed_at_this_step": removed_invalid_duration,
+        },
+        "missing_station_id": {
+            "rows_matching_rule": missing_station_id_matches,
+            "rows_removed_at_this_step": removed_missing_station_id,
+        },
+        "missing_coordinates": {
+            "rows_matching_rule": missing_coordinates_matches,
+            "rows_removed_at_this_step": removed_missing_coordinates,
+        },
+        "excessive_speed": {
+            "rows_matching_rule": excessive_speed_matches,
+            "rows_removed_at_this_step": removed_excessive_speed,
+        },
+    },
+    "rule_order": [
+        "invalid_duration",
+        "missing_station_id",
+        "missing_coordinates",
+        "excessive_speed",
+    ],
+    "thresholds": {
+        "min_duration_min": 1.0,
+        "max_duration_min": 1440.0,
+        "max_speed_kmh": 40.0,
+    },
+    "timezone": "America/New_York",
+    "day_of_week_convention": "Monday=1, Sunday=7",
+    "output_path": output_path,
+}
+
+report_dir = Path("/opt/project/outputs")
+report_dir.mkdir(parents=True, exist_ok=True)
+report_path = report_dir / "a1_quality_report.json"
+report_path.write_text(json.dumps(quality_report, indent=2), encoding="utf-8")
+
+print(json.dumps(quality_report, indent=2))
+
+verified_trips.select(
     "started_at",
     "ended_at",
     "started_ts",
@@ -135,3 +245,5 @@ trips.select(
     "is_weekend",
     "speed_kmh"
 ).show(10, truncate=False)
+
+spark.stop()
