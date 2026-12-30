@@ -52,8 +52,26 @@ spark.conf.set("spark.sql.session.timeZone", "America/New_York")
 
 timestamp_format = "yyyy-MM-dd HH:mm:ss.SSS"
 
+# Repair station IDs before anything else uses them.
+# Why: the raw files write some stations in two ways, for example
+#     5379.10 and 5379.1    (the trailing zero was lost)
+#     5303.06 and 5303.06_  (an extra underscore)
+# Spark would treat these as different stations. In task A2 this made the same
+# station appear as both a top "drain" and a top "fill" station.
+# Doing it here gives every later task (A2, A4, Part C) the same clean IDs.
+# No rows are removed, and other IDs (e.g. SYS016, JC072) are not changed.
+def clean_station_id(column):
+    # 5303.06_ -> 5303.06
+    no_underscore = F.regexp_replace(F.col(column), r"^(\d+\.\d+)_+$", "$1")
+    # 5379.1 -> 5379.10 (group 1 followed by a zero)
+    return F.regexp_replace(no_underscore, r"^(\d+\.\d)$", "$10")
+
+
 trips = (
     raw_df
+    # Use the repaired station IDs from here on (see clean_station_id above).
+    .withColumn("start_station_id", clean_station_id("start_station_id"))
+    .withColumn("end_station_id", clean_station_id("end_station_id"))
     .withColumn(
         "started_ts",
         F.to_timestamp(F.col("started_at"), timestamp_format)
