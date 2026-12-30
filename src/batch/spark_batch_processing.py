@@ -4,6 +4,7 @@ from pathlib import Path
 from pyspark.sql import SparkSession
 from pyspark.sql import functions as F
 from pyspark.sql.types import DoubleType, StringType, StructField, StructType
+from pyspark.sql.window import Window
 
 # Initialize Spark session
 spark = SparkSession.builder \
@@ -227,7 +228,7 @@ quality_report = {
 
 report_dir = Path("/opt/project/outputs")
 report_dir.mkdir(parents=True, exist_ok=True)
-report_path = report_dir / "a1_quality_report.json"
+report_path = report_dir / "quality_report.json"
 report_path.write_text(json.dumps(quality_report, indent=2), encoding="utf-8")
 
 print(json.dumps(quality_report, indent=2))
@@ -245,5 +246,110 @@ verified_trips.select(
     "is_weekend",
     "speed_kmh"
 ).show(10, truncate=False)
+
+# Build the hourly demand profile by day type and rider segment.
+hourly_counts = (
+    verified_trips
+    .filter(F.col("member_casual").isin("member", "casual"))
+    .groupBy("is_weekend", "hour_of_day", "member_casual")
+    .agg(F.count(F.lit(1)).alias("trip_count"))
+)
+
+hourly_profile = (
+    hourly_counts
+    .groupBy("is_weekend", "hour_of_day")
+    .pivot("member_casual", ["casual", "member"])
+    .agg(F.sum("trip_count"))
+    .withColumn(
+        "casual",
+        F.coalesce(F.col("casual"), F.lit(0))
+    )
+    .withColumn(
+        "member",
+        F.coalesce(F.col("member"), F.lit(0))
+    )
+)
+
+hour_skeleton = spark.createDataFrame(
+    [(False, hour) for hour in range(24)]
+    + [(True, hour) for hour in range(24)],
+    ["is_weekend", "hour_of_day"]
+)
+
+hourly_profile = (
+    hour_skeleton
+    .join(hourly_profile, ["is_weekend", "hour_of_day"], "left")
+    .fillna(0, subset=["casual", "member"])
+    .withColumn(
+        "day_type",
+        F.when(F.col("is_weekend"), F.lit("Weekend"))
+        .otherwise(F.lit("Weekday"))
+    )
+    .select(
+        "day_type",
+        "is_weekend",
+        "hour_of_day",
+        "member",
+        "casual"
+    )
+    .orderBy("is_weekend", "hour_of_day")
+)
+
+hourly_profile_output = (
+    "hdfs://namenode:9000/citibike/results/hourly_demand_profile"
+)
+hourly_profile.write \
+    .mode("overwrite") \
+    .parquet(hourly_profile_output)
+
+peak_window = (
+    Window
+    .partitionBy("is_weekend", "member_casual")
+    .orderBy(F.col("trip_count").desc(), F.col("hour_of_day").asc())
+)
+
+hourly_peak_hours = (
+    hourly_counts
+    .withColumn("peak_rank", F.row_number().over(peak_window))
+    .filter(F.col("peak_rank") == 1)
+    .withColumn(
+        "day_type",
+        F.when(F.col("is_weekend"), F.lit("Weekend"))
+        .otherwise(F.lit("Weekday"))
+    )
+    .select(
+        "day_type",
+        "member_casual",
+        F.col("hour_of_day").alias("peak_hour"),
+        F.col("trip_count").alias("peak_trip_count")
+    )
+    .orderBy("day_type", "member_casual")
+)
+
+hourly_peak_output = (
+    "hdfs://namenode:9000/citibike/results/hourly_demand_peak_hours"
+)
+hourly_peak_hours.write \
+    .mode("overwrite") \
+    .parquet(hourly_peak_output)
+
+print("=== Hourly demand profile ===")
+hourly_profile.show(48, truncate=False)
+
+print("=== Peak hour for the four weekday/weekend and rider combinations ===")
+hourly_peak_hours.show(truncate=False)
+
+profile_csv_dir = Path("/opt/project/outputs/hourly_demand_profile_csv")
+peak_csv_dir = Path("/opt/project/outputs/hourly_demand_peak_hours_csv")
+
+hourly_profile.coalesce(1).write \
+    .mode("overwrite") \
+    .option("header", True) \
+    .csv(str(profile_csv_dir))
+
+hourly_peak_hours.coalesce(1).write \
+    .mode("overwrite") \
+    .option("header", True) \
+    .csv(str(peak_csv_dir))
 
 spark.stop()
