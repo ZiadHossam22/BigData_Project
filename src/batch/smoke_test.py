@@ -9,7 +9,7 @@ spark = (
 
 spark.sparkContext.setLogLevel("WARN")
 
-raw_path = "hdfs://namenode:9000/citibike/raw/"
+raw_path = "hdfs://namenode:9000/citibike/raw/*/"
 df = spark.read.option("header", "true").csv(raw_path)
 
 print("=== Columns ===")

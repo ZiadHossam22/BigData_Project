@@ -12,9 +12,13 @@ Loading data into HDFS
 docker exec namenode sh -c 'ls -1 /data/*.csv | wc -l'
 
 docker exec namenode /opt/hadoop/bin/hdfs dfs -mkdir -p /citibike/raw /citibike/clean /citibike/results
-docker exec namenode sh -c '/opt/hadoop/bin/hdfs dfs -put /data/*.csv /citibike/raw/'
+# One folder per month: /citibike/raw/202501 ... /citibike/raw/202507
+docker exec namenode sh -c 'for m in 202501 202502 202503 202504 202505 202506 202507; do /opt/hadoop/bin/hdfs dfs -mkdir -p /citibike/raw/$m && /opt/hadoop/bin/hdfs dfs -put /data/$m-*.csv /citibike/raw/$m/; done'
 
-docker exec namenode /opt/hadoop/bin/hdfs dfs -ls /citibike/raw
+# ONLY if you already loaded the files directly into /citibike/raw (old commands): move them, no reload needed
+docker exec namenode sh -c 'for m in 202501 202502 202503 202504 202505 202506 202507; do /opt/hadoop/bin/hdfs dfs -mkdir -p /citibike/raw/$m && /opt/hadoop/bin/hdfs dfs -mv "/citibike/raw/$m-*.csv" /citibike/raw/$m/; done'
+
+docker exec namenode /opt/hadoop/bin/hdfs dfs -ls -R /citibike/raw
 docker exec namenode /opt/hadoop/bin/hdfs dfs -count /citibike/raw
 docker exec namenode /opt/hadoop/bin/hdfs dfs -du -s /citibike/raw
 
