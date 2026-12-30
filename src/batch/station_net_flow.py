@@ -6,7 +6,8 @@ For every station and every day:
 Negative net flow -> more bikes leave than arrive ("drain" station).
 Positive net flow -> more bikes arrive than leave ("fill" station).
 
-Input : cleaned trips written by task A1 (Parquet)
+Input : cleaned trips written by task A1 (Parquet), with station IDs already
+        repaired there (see clean_station_id in spark_batch_processing.py)
 Output: daily net flow per station, plus the Top N drain and fill stations
 """
 import argparse
@@ -33,24 +34,6 @@ spark.sparkContext.setLogLevel("WARN")
 spark.conf.set("spark.sql.session.timeZone", "America/New_York")
 
 trips = spark.read.parquet(args.input)
-
-# ---------------------------------------------------------------------------
-# 1b. Repair station IDs. The raw files write some stations in two ways:
-#         5379.10 and 5379.1    (the trailing zero was lost)
-#         5303.06 and 5303.06_  (an extra underscore)
-#     Left as is, one station is counted as two: a false "drain" station and
-#     a false "fill" station. Other IDs (e.g. SYS016, JC072) are not changed.
-# ---------------------------------------------------------------------------
-def clean_station_id(column):
-    no_underscore = F.regexp_replace(F.col(column), r"^(\d+\.\d+)_+$", "$1")
-    return F.regexp_replace(no_underscore, r"^(\d+\.\d)$", "$10")
-
-
-trips = (
-    trips
-    .withColumn("start_station_id", clean_station_id("start_station_id"))
-    .withColumn("end_station_id", clean_station_id("end_station_id"))
-)
 
 # ---------------------------------------------------------------------------
 # 2. Departures: one row per (start station, day the trip STARTED)

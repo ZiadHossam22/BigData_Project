@@ -63,7 +63,7 @@ Rules are applied in this order, so a row that breaks several rules is counted a
 3. **The job is slow (nearly 30 minutes).** It re-reads the raw CSV for almost every count. Computing all the rule counts in one aggregation should be much faster. This matters for the live demo.
 4. **Paths and thresholds are hard-coded.** The requirements ask for configurable parameters.
 5. **Duration ignores milliseconds.** Timestamps are cut to whole seconds before subtracting, so trips very close to the 1-minute limit can fall on the wrong side of it.
-6. **Some stations have two IDs.** 97 IDs lost their trailing zero (`5379.1` is `5379.10`) and 4 have an extra underscore (`5303.06_`). About 350,000 arrivals and 89,000 departures use the short form. This breaks any grouping by station (A2, A4, B2, B3, Part C). The repair is now in A1 (`clean_station_id`), and the rerun confirmed that no badly written IDs are left in the cleaned data. Row counts did not change; distinct start stations went from 2,273 to 2,175. `station_net_flow.py` still has the same repair, which is no longer needed but harmless. The stream producer needs the same rule.
+6. **Some stations have two IDs.** 97 IDs lost their trailing zero (`5379.1` is `5379.10`) and 4 have an extra underscore (`5303.06_`). About 350,000 arrivals and 89,000 departures use the short form. This breaks any grouping by station (A2, A4, B2, B3, Part C). The repair is now in A1 (`clean_station_id`), and the rerun confirmed that no badly written IDs are left in the cleaned data. Row counts did not change; distinct start stations went from 2,273 to 2,175. `station_net_flow.py` relies on it: A2 gave identical results without its own copy of the repair. The stream producer needs the same rule.
 
 **Demo questions**
 
@@ -275,6 +275,5 @@ Averages are over each station's active days (days with at least one departure o
 - [ ] Event JSON format
 - [ ] Replay raw or cleaned trips
 - [ ] One shared config file for paths, thresholds and windows
-- [ ] Remove the station ID repair copy in `station_net_flow.py`
 - [ ] Minimum number of active days for the A2 ranking
 - [ ] Who owns each task
