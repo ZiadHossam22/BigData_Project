@@ -4,7 +4,7 @@ One section per task: status, results, review comments and team comments.
 Finished tasks also have **Demo questions** to review before the live demo.
 Add your notes under **Team comments** as `- (name, date) comment`.
 
-_Last updated: 2026-12-30_
+_Last updated: 2027-01-01_
 
 ## Status overview
 
@@ -14,8 +14,8 @@ _Last updated: 2026-12-30_
 | A2 Station net flow | Working on full data, see open points |
 | A3 Hourly demand profile | Working on full data |
 | A4 Route ranking | Working on full data |
-| A5 Electric vs. classic | Not started |
-| A6 Result storage | Done for A2, A3 and A4 |
+| A5 Electric vs. classic | Working on full data |
+| A6 Result storage | Done for A2 to A5 |
 | B1 Replay producer | Not started |
 | B2 Sliding-window demand | Not started |
 | B3 Running-empty alert | Not started |
@@ -33,7 +33,7 @@ _Last updated: 2026-12-30_
 | Distinct start stations (cleaned data) | 2,175 |
 | ID of the #1 drain station (A2) | 6847.02 (Broadway & W 56 St) |
 | Busiest route and trip count (A4) | 6876.04 -> 6876.04 (Central Park S & 6 Ave, round trip), 8,811 trips |
-| 90th-percentile duration, electric, members (A5) | TODO |
+| 90th-percentile duration, electric, members (A5) | 21.35 minutes |
 | Replay week and number of events sent (B1) | TODO |
 | Total DRAIN ALERTs (B3) | TODO |
 | Total OVERDUE TRIP alerts (B4) | TODO |
@@ -213,10 +213,39 @@ The full Top 20 and the Top 3 destinations are in the CSV files. The busiest sta
 
 ### A5. Electric vs. classic comparison
 
+**Code:** `src/batch/bike_type_comparison.py`
+**Output:** `/citibike/results/bike_type_comparison`, with a CSV copy in `outputs/`
+
+| Bike | Rider | Trips | Mean duration (min) | Median duration (min) | 90th percentile (min) | Mean distance (km) |
+|---|---|---|---|---|---|---|
+| Classic | Casual | 1,066,360 | 22.32 | 15.22 | 39.45 | 1.899 |
+| Classic | Member | 6,403,637 | 10.85 | 7.43 | 22.47 | 1.476 |
+| Electric | Casual | 3,208,521 | 17.44 | 11.80 | 33.90 | 2.290 |
+| Electric | Member | 14,356,897 | 10.81 | 8.25 | 21.35 | 2.154 |
+
+**Checks:** the four groups add up to the 25,035,415 cleaned trips, and to the member and casual totals in A3. A second calculation with exact percentiles gave the same medians, and 90th percentiles within 0.02 minutes.
+
+**Insights**
+
+- Electric bikes make 70% of all trips: 69% of member trips and 75% of casual trips.
+- Members ride electric bikes 46% farther than classic bikes (2.154 km against 1.476 km) in almost the same mean time (10.81 against 10.85 minutes).
+- Casual riders take longer trips than members on both bike types. Their longest are on classic bikes, with a mean of 22.32 minutes.
+- In every group the mean is well above the median, because a small number of very long trips pull it up.
+
 **Review comments**
 
-- Median and 90th percentile can both come from `percentile_approx`. State the accuracy setting used.
-- Distance is a straight line between stations, so round trips have a distance of 0 and lower the mean.
+- Median and 90th percentile both use `percentile_approx` with accuracy 10000. State this in the report.
+- Distance is a straight line between stations, so round trips count as about 0 km and lower the mean. The effect is largest for casual riders on classic bikes, where 6.8% are round trips: 1.899 km with them, 2.037 km without.
+
+**Demo questions**
+
+- **Why show both mean and median?** A few very long trips pull the mean up, but hardly change the median. The median describes a typical trip better.
+- **What does the 90th percentile mean?** 90% of the trips are shorter than this value. For members on electric bikes it is 21.35 minutes.
+- **Why `percentile_approx` and not an exact percentile?** An exact percentile has to keep track of all the different values in a group, which can need a lot of memory. The approximate one keeps a small summary. In our check the difference was at most 0.02 minutes.
+- **What does the accuracy setting do?** A higher value gives a closer answer but uses more memory. We use 10000, which is also Spark's default.
+- **How often does the script read the trips to build the table?** Once. All the measures are in one `agg()`. The final check then counts the trips separately.
+- **Do electric bikes cause longer trips?** The data cannot prove that. Riders may choose an electric bike because they are going farther.
+- **How would you show the 95th percentile?** Add `--percentile 0.95`. The column name changes to `p95_duration_min`. This overwrites the saved result, so run it again without options afterwards.
 
 **Team comments**
 
@@ -226,7 +255,7 @@ The full Top 20 and the Top 3 destinations are in the CSV files. The busiest sta
 
 **Review comments**
 
-- Still needed: the bike-type table, in its own folder under `/citibike/results/`.
+- All result tables are saved, one folder each under `/citibike/results/`.
 - `outputs/` and `*.csv` are ignored by git, so the CSV copies must be shared another way and added to the final ZIP.
 
 **Team comments**
