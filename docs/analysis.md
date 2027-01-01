@@ -13,9 +13,9 @@ _Last updated: 2026-12-30_
 | A1 Ingestion and data quality | Working on full data, see open points |
 | A2 Station net flow | Working on full data, see open points |
 | A3 Hourly demand profile | Working on full data |
-| A4 Route ranking | Not started |
+| A4 Route ranking | Working on full data |
 | A5 Electric vs. classic | Not started |
-| A6 Result storage | Done for A2 and A3 |
+| A6 Result storage | Done for A2, A3 and A4 |
 | B1 Replay producer | Not started |
 | B2 Sliding-window demand | Not started |
 | B3 Running-empty alert | Not started |
@@ -32,7 +32,7 @@ _Last updated: 2026-12-30_
 | Rows remaining after cleaning (A1) | 25,035,415 |
 | Distinct start stations (cleaned data) | 2,175 |
 | ID of the #1 drain station (A2) | 6847.02 (Broadway & W 56 St) |
-| Busiest route and trip count (A4) | TODO |
+| Busiest route and trip count (A4) | 6876.04 -> 6876.04 (Central Park S & 6 Ave, round trip), 8,811 trips |
 | 90th-percentile duration, electric, members (A5) | TODO |
 | Replay week and number of events sent (B1) | TODO |
 | Total DRAIN ALERTs (B3) | TODO |
@@ -164,11 +164,48 @@ Averages are over each station's active days (days with at least one departure o
 
 ### A4. Route ranking
 
+**Code:** `src/batch/route_ranking.py`
+**Output:** `/citibike/results/top_routes` (20 rows) and `/citibike/results/top_destinations` (50 stations x 3 = 150 rows), with CSV copies in `outputs/`
+
+Round trips (same start and end station) count as routes and are marked in `is_round_trip`.
+
+| # | Start | End | Trips |
+|---|---|---|---|
+| 1 | 6876.04 Central Park S & 6 Ave | same station | 8,811 |
+| 2 | 6912.01 7 Ave & Central Park South | same station | 8,082 |
+| 3 | 6599.01 Roosevelt Island Tramway | same station | 4,446 |
+| 4 | 6839.15 Central Park S & Grand Army Plaza | same station | 4,036 |
+| 5 | 6104.01 55 Ave & Center Blvd | 6170.02 Vernon Blvd & 50 Ave | 3,941 |
+| 6 | 5944.01 Franklin St & Dupont St | 6170.09 Jackson Ave & 49 Ave | 3,833 |
+| 7 | 6170.09 Jackson Ave & 49 Ave | 5944.01 Franklin St & Dupont St | 3,750 |
+| 8 | 5374.01 Norfolk St & Broome St | 5294.04 Henry St & Grand St | 3,669 |
+| 9 | 6170.02 Vernon Blvd & 50 Ave | 6104.01 55 Ave & Center Blvd | 3,589 |
+| 10 | 5294.04 Henry St & Grand St | 5374.01 Norfolk St & Broome St | 3,493 |
+
+The full Top 20 and the Top 3 destinations are in the CSV files. The busiest start station is 6140.05 (W 21 St & 6 Ave) with 91,394 departures; its top destination is 6266.06 (9 Ave & W 22 St) with 3,242 trips.
+
+**Checks:** the 1,268,771 routes add up to the 25,035,415 cleaned trips. A second calculation without window functions gave the same 20 routes and the same 150 destinations.
+
+**Insights**
+
+- Round trips are only 2% of all trips (503,912), but they take the first four places and 7 of the Top 20. Most of them start beside Central Park, which suggests leisure rides.
+- Several popular routes appear in both directions, such as Franklin St & Dupont St and Jackson Ave & 49 Ave.
+- Demand is very spread out: even the #1 route has only about 42 trips a day.
+
 **Review comments**
 
-- Group by station ID, and add the names afterwards for display. Grouping by name can split a station if its name changed.
-- Decide whether round trips (same start and end station) count as routes, and state it in the report.
-- Add a tie-breaker to the `row_number()` ordering so that every run gives the same ranking.
+- Routes are grouped by station ID, and names are added afterwards. Grouping by name can split a station if its name changed.
+
+**Demo questions**
+
+- **Why use a window function for the Top 3 destinations?** We need a separate ranking inside each start station. `partitionBy` creates the groups, and `row_number()` starts again from 1 in each one.
+- **How is a window different from `groupBy`?** `groupBy` returns one row per group. A window keeps every row and adds the rank next to it, so we still know which destination it is.
+- **Why `row_number()` and not `rank()`?** `row_number()` never repeats a number, so each station gets exactly 3 rows. `rank()` gives equal counts the same rank and could return more.
+- **What happens with ties?** The station ID is the tie-breaker, so every run gives the same result.
+- **Why does the code use `cache()`?** Several steps use the route counts. Without it, Spark would count the 25 million trips again for each step.
+- **Why use `broadcast()`?** The table of 50 stations is tiny, so copying it to each executor is cheaper than shuffling the large table.
+- **Why are round trips included?** The requirements do not exclude them. To compare, add `--exclude-round-trips`.
+- **How would you show the Top 5 destinations of the 10 busiest stations?** Add `--busiest-stations 10 --top-destinations 5`. This overwrites the saved results, so run it again without options afterwards, or use another `--output` and `--csv-output`.
 
 **Team comments**
 
@@ -189,7 +226,7 @@ Averages are over each station's active days (days with at least one departure o
 
 **Review comments**
 
-- Still needed: routes and bike-type tables, one folder each under `/citibike/results/`.
+- Still needed: the bike-type table, in its own folder under `/citibike/results/`.
 - `outputs/` and `*.csv` are ignored by git, so the CSV copies must be shared another way and added to the final ZIP.
 
 **Team comments**
