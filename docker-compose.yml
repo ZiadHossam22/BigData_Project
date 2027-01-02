@@ -1,9 +1,20 @@
+# Hadoop HDFS + Spark Standalone (batch layer).
+# Kafka (and later Flink) sit under the "stream" profile, so a plain "docker compose up -d"
+# does not start them and they never compete with Spark for the ~7.75 GB Docker VM.
+#
+# Required: DATA_DIR (host folder with the 29 CSVs). Copy .env.example to .env and edit.
+#
+# Memory budget (mem_limit = hard cap, Docker VM = ~7.75 GB):
+#   namenode 1.0G + datanode 1.0G + spark-master(+driver) 1.5G + spark-worker 3.3G = 6.8G
+#   -> ~0.9G left for the Docker VM / OS. Do NOT raise these without lowering others.
+
 services:
   namenode:
     image: apache/hadoop:3.4.3
     container_name: namenode
     hostname: namenode
     user: root
+    mem_limit: 1g
     environment:
       HADOOP_HOME: /opt/hadoop
       HADOOP_CONF_DIR: /opt/hadoop/etc/hadoop
@@ -18,8 +29,15 @@ services:
       - ./infra/hadoop/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
       - ./infra/hadoop/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
       - ./infra/hadoop/start-namenode.sh:/start-namenode.sh:ro
-      - ${DATA_DIR}:/data:ro
+      - ${DATA_DIR:?Set DATA_DIR in .env (copy .env.example)}:/data:ro
     entrypoint: ["/bin/bash", "/start-namenode.sh"]
+    healthcheck:
+      # bash /dev/tcp so we do not depend on curl being in the image
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/9870'"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
     networks:
       - bigdata-net
 
@@ -28,8 +46,10 @@ services:
     container_name: datanode
     hostname: datanode
     user: root
+    mem_limit: 1g
     depends_on:
-      - namenode
+      namenode:
+        condition: service_healthy
     environment:
       HADOOP_HOME: /opt/hadoop
       HADOOP_CONF_DIR: /opt/hadoop/etc/hadoop
@@ -42,6 +62,12 @@ services:
       - ./infra/hadoop/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
       - ./infra/hadoop/start-datanode.sh:/start-datanode.sh:ro
     entrypoint: ["/bin/bash", "/start-datanode.sh"]
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/9864'"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
     networks:
       - bigdata-net
 
@@ -50,6 +76,10 @@ services:
     container_name: spark-master
     hostname: spark-master
     user: root
+    mem_limit: 1536m          # master daemon (512m) + the client-mode driver (spark-submit --driver-memory 1g)
+    depends_on:
+      namenode:
+        condition: service_healthy
     environment:
       SPARK_NO_DAEMONIZE: "true"
       SPARK_DAEMON_MEMORY: 512m
@@ -63,9 +93,16 @@ services:
       - ./src:/opt/project/src
       - ./config:/opt/project/config
       - ./outputs:/opt/project/outputs
+      - ./reports:/opt/project/reports
     command:
       - /opt/spark/bin/spark-class
       - org.apache.spark.deploy.master.Master
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/8080'"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
     networks:
       - bigdata-net
 
@@ -74,13 +111,15 @@ services:
     container_name: spark-worker
     hostname: spark-worker
     user: root
+    mem_limit: 3300m          # worker daemon 512m + executor up to SPARK_WORKER_MEMORY + JVM overhead
     depends_on:
-      - spark-master
+      spark-master:
+        condition: service_healthy
     environment:
       SPARK_NO_DAEMONIZE: "true"
       SPARK_DAEMON_MEMORY: 512m
       SPARK_WORKER_CORES: 4
-      SPARK_WORKER_MEMORY: 3G
+      SPARK_WORKER_MEMORY: 2500m   # was 3G; lowered so the whole batch stack fits in 7.75 GB
       PYSPARK_PYTHON: python3
       PYSPARK_DRIVER_PYTHON: python3
       TZ: UTC
@@ -90,16 +129,67 @@ services:
       - ./src:/opt/project/src
       - ./config:/opt/project/config
       - ./outputs:/opt/project/outputs
+      - ./reports:/opt/project/reports
     command:
       - /opt/spark/bin/spark-class
       - org.apache.spark.deploy.worker.Worker
       - spark://spark-master:7077
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'echo > /dev/tcp/localhost/8081'"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+    networks:
+      - bigdata-net
+
+  # ---------------------------------------------------------------------------
+  # Kafka (stream layer). Started only with:  docker compose --profile stream up -d kafka
+  # Single node in KRaft mode (broker + controller in one process, no ZooKeeper).
+  # Native arm64 image, so it runs without emulation on Apple Silicon.
+  # Memory: stop spark-master and spark-worker first, or the Docker VM (~7.75 GB) is exceeded.
+  #   docker compose stop spark-master spark-worker     (keeps all volumes and HDFS data)
+  # ---------------------------------------------------------------------------
+  kafka:
+    image: apache/kafka:3.9.1
+    container_name: kafka
+    hostname: kafka
+    profiles: ["stream"]
+    mem_limit: 1g
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      # INTERNAL: other containers (Flink) use kafka:9092.
+      # EXTERNAL: programs on the Mac (the producer) use localhost:9094.
+      KAFKA_LISTENERS: INTERNAL://:9092,EXTERNAL://:9094,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:9092,EXTERNAL://localhost:9094
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      # One broker, so internal topics cannot be replicated more than once.
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_HEAP_OPTS: "-Xmx512m -Xms512m"
+      TZ: UTC
+    ports:
+      - "9094:9094"   # Kafka for programs on the Mac (localhost:9094)
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
     networks:
       - bigdata-net
 
 volumes:
   hdfs_namenode:
   hdfs_datanode:
+  kafka_data:
 
 networks:
   bigdata-net:

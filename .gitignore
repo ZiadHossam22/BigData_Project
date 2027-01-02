@@ -4,3 +4,11 @@ outputs/
 *.csv
 *.parquet
 __pycache__/
+.DS_Store
+**/.DS_Store
+.ipynb_checkpoints/
+*.pyc
+.pytest_cache/
+.venv/
+# Small result CSVs under reports/ ARE deliverables (raw data CSVs are not stored there)
+!reports/**/*.csv
