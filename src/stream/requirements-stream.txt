@@ -1,0 +1,3 @@
+# Python dependency of kafka_producer.py (pure Python, runs natively on ARM64).
+# Pinned to the version used in this project. Other files of the project are not changed.
+kafka-python==2.0.2
